@@ -29,8 +29,38 @@
         <!-- DynamicPage Header -->
         <f:header >
             <f:DynamicPageHeader pinnable="false" class="sapUiHideMedium">
-                <HBox justifyContent="SpaceBetween" gap="-3rem" wrap="Wrap">
+                <HBox justifyContent="Start" gap="1rem" wrap="Wrap">
 
+
+                    <!-- Total Orders -->
+                    <GenericTile header="Total Orders" frameType="TwoByHalf" width="10rem" press=".onTilePress">
+                        <TileContent>
+                            <NumericContent value="{dashboard>/total}" valueColor="Neutral" />
+                        </TileContent>
+                    </GenericTile>
+
+                    <!-- Pending -->
+                    <GenericTile header="Pending Tasks" frameType="TwoByHalf" width="10rem">
+                        <TileContent>
+                            <NumericContent value="{dashboard>/pending}" valueColor="Critical" />
+                        </TileContent>
+                    </GenericTile>
+
+                    <!-- In Progress -->
+                    <GenericTile header="In Progress" frameType="TwoByHalf" width="10rem">
+                        <TileContent>
+                            <NumericContent value="{dashboard>/inProgress}" valueColor="Error" />
+                        </TileContent>
+                    </GenericTile>
+
+                    <!-- Posted -->
+                    <GenericTile header="Posted to WMS" frameType="TwoByHalf" width="10rem">
+                        <TileContent>
+                            <NumericContent value="{dashboard>/posted}" valueColor="Good" />
+                        </TileContent>
+                    </GenericTile>
+
+                    <!-- 
                     <VBox class="card" alignItems="Center" width="19%">
                         <Title text="{i18n>card.totalOrders}" class="cardTitle" wrapping="true" />
                         <ObjectStatus text="4" state="Information" class="sapUiTinyMarginTop sapUiTinyMarginBottom" />
@@ -48,27 +78,31 @@
                         <ObjectNumber number="1" unit="min" state="Warning" class="sapUiTinyMarginTop sapUiTinyMarginBottom" />
                         <ObjectStatus text="Active picking" state="Warning" />
                     </VBox>
-
                     <VBox class="card" alignItems="Center" width="19%">
                         <Title text="{i18n>card.CompletedToday}" class="cardTitle" wrapping="true" />
                         <ObjectStatus text="1" state="Error" class="sapUiTinyMarginTop sapUiTinyMarginBottom" />
                         <ObjectStatus text="{i18n>card.pickAccuracy.sub}" state="Error" />
-                    </VBox>
-                    <VBox class="card" alignItems="Center" width="19%">
+                    </VBox> -->
+                    <!-- <VBox class="card" alignItems="Center" width="19%">
+                        <Title text="{i18n>card.CompletedToday}" class="cardTitle" wrapping="true" />
+                        <ObjectStatus text="1" state="Error" class="sapUiTinyMarginTop sapUiTinyMarginBottom" />
+                        <ObjectStatus text="{i18n>card.pickAccuracy.sub}" state="Error" />
+                    </VBox> -->
+                    <!-- <VBox class="card" alignItems="Center" width="19%">
                         <Title text="{i18n>card.AvgPickTime}" class="cardTitle" wrapping="true" />
                         <ObjectStatus text="min/item" title="3.2" state="Error" class="sapUiTinyMarginTop sapUiTinyMarginBottom" />
                         <ObjectStatus text="{i18n>card.pickAccuracy.sub}" state="Error" />
-                    </VBox>
+                    </VBox> -->
                 </HBox>
             </f:DynamicPageHeader>
         </f:header>
         <f:content>
-            <IconTabBar selectedKey="InboundRequests">
+            <!-- <IconTabBar selectedKey="InboundRequests">
                 <items>
                     <IconTabFilter key="InboundRequests" design="Horizontal" icon="sap-icon://download-from-cloud" text="Inbound Requests" textDirection="LTR">
                         <Table id="idPickingTasks" inset="false" items="{
-                path: 'PickingTasksModel>/InboundRequests'
-            }">
+                           path: 'PickingTasksModel>/InboundRequests'
+                            }">
                             <headerToolbar>
                                 <OverflowToolbar design="Solid">
                                     <content>
@@ -155,9 +189,9 @@
                     </IconTabFilter>
                     <IconTabFilter design="Horizontal" icon="sap-icon://activity-items" text="Active Tasks">
                         <Table id="idActiveTasks" inset="false" items="{
-                path: 'PickingTasksModel>/ActiveTasks',
-                sorter: { path: 'strategyCode' }
-            }">
+                            path: 'PickingTasksModel>/ActiveTasks',
+                        sorter: { path: 'strategyCode' }
+                         }">
                             <headerToolbar >
                                 <OverflowToolbar design="Solid">
                                     <content>
@@ -339,7 +373,68 @@
 
                     </IconTabFilter>
                 </items>
-            </IconTabBar>
+            </IconTabBar> -->
+
+            <Table id="idPickingTasks" class="sapUiMediumMarginTop" inset="false" items="{
+           path: '/PickLists'
+       }">
+
+                <!-- <headerToolbar>
+                    <OverflowToolbar design="Solid">
+                        <content>
+                            <Title text="Inbound Picking Requests from SAP" level="H3" />
+                        </content>
+                    </OverflowToolbar>
+                </headerToolbar> -->
+
+                <columns>
+                    <Column>
+                        <Text text="Pick List ID"/>
+                    </Column>
+                    <Column>
+                        <Text text="Store Name"/>
+                    </Column>
+                    <Column>
+                        <Text text="Store No"/>
+                    </Column>
+                    <Column>
+                        <Text text="Priority"/>
+                    </Column>
+                    <Column>
+                        <Text text="Total Qty"/>
+                    </Column>
+                    <Column>
+                        <Text text="Picked Qty"/>
+                    </Column>
+                    <Column>
+                        <Text text="Delivery Date"/>
+                    </Column>
+                    <Column>
+                        <Text text="Status"/>
+                    </Column>
+                    <Column width="4.5rem">
+                        <Text text=""/>
+                    </Column>
+                </columns>
+
+                <items>
+                    <ColumnListItem>
+                        <cells>
+                            <Text text="{pickListId}" />
+                            <Text text="{storeName}" />
+                            <Text text="{storeNo}" />
+                            <ObjectStatus text="{priority}" />
+                            <Text text="{totalQty}" />
+                            <Text text="{pickedQty}" />
+
+                            <Text text="{deliveryDate}" />
+                            <GenericTag design="StatusIconHidden" text="{status}" status="{= ${status} === 'POSTED' ? 'Success' :${status} === 'IN_PROGRESS' ? 'Warning' :${status} === 'NOT_STARTED' ? 'None' :'None'}" />
+                            <Button text="Monitor" type="Emphasized" press=".onMonitorPress"></Button>
+                        </cells>
+                    </ColumnListItem>
+                </items>
+            </Table>
+
         </f:content>
     </f:DynamicPage>
 </mvc:View>

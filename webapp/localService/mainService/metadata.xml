@@ -1,0 +1,1542 @@
+<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="4.0" xmlns:edmx="http://docs.oasis-open.org/odata/ns/edmx">
+    <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/Common.xml">
+        <edmx:Include Alias="Common" Namespace="com.sap.vocabularies.Common.v1"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Core.V1.xml">
+        <edmx:Include Alias="Core" Namespace="Org.OData.Core.V1"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="https://sap.github.io/odata-vocabularies/vocabularies/UI.xml">
+        <edmx:Include Alias="UI" Namespace="com.sap.vocabularies.UI.v1"/>
+    </edmx:Reference>
+    <edmx:Reference Uri="https://oasis-tcs.github.io/odata-vocabularies/vocabularies/Org.OData.Validation.V1.xml">
+        <edmx:Include Alias="Validation" Namespace="Org.OData.Validation.V1"/>
+    </edmx:Reference>
+    <edmx:DataServices>
+        <Schema Namespace="PickingService" xmlns="http://docs.oasis-open.org/odata/ns/edm">
+            <Annotation Term="Core.Links">
+                <Collection>
+                    <Record>
+                        <PropertyValue Property="rel" String="author"/>
+                        <PropertyValue Property="href" String="https://cap.cloud.sap"/>
+                    </Record>
+                </Collection>
+            </Annotation>
+            <EntityContainer Name="EntityContainer">
+                <EntitySet Name="PickLists" EntityType="PickingService.PickLists">
+                    <NavigationPropertyBinding Path="picker" Target="Workers"/>
+                    <NavigationPropertyBinding Path="checker" Target="Workers"/>
+                    <NavigationPropertyBinding Path="warehouse" Target="Warehouses"/>
+                    <NavigationPropertyBinding Path="items" Target="PickItems"/>
+                    <NavigationPropertyBinding Path="activities" Target="PickActivities"/>
+                </EntitySet>
+                <EntitySet Name="PickItems" EntityType="PickingService.PickItems">
+                    <NavigationPropertyBinding Path="pickList" Target="PickLists"/>
+                    <NavigationPropertyBinding Path="scanRecords" Target="ScanRecords"/>
+                </EntitySet>
+                <EntitySet Name="ScanRecords" EntityType="PickingService.ScanRecords">
+                    <NavigationPropertyBinding Path="pickItem" Target="PickItems"/>
+                    <NavigationPropertyBinding Path="scannedBy" Target="Workers"/>
+                </EntitySet>
+                <EntitySet Name="PickActivities" EntityType="PickingService.PickActivities">
+                    <NavigationPropertyBinding Path="pickList" Target="PickLists"/>
+                    <NavigationPropertyBinding Path="worker" Target="Workers"/>
+                </EntitySet>
+                <EntitySet Name="PutawayTasks" EntityType="PickingService.PutawayTasks">
+                    <NavigationPropertyBinding Path="warehouse" Target="Warehouses"/>
+                    <NavigationPropertyBinding Path="assignedTo" Target="Workers"/>
+                </EntitySet>
+                <EntitySet Name="CycleCountZones" EntityType="PickingService.CycleCountZones">
+                    <NavigationPropertyBinding Path="assignedTo" Target="Workers"/>
+                    <NavigationPropertyBinding Path="warehouse" Target="Warehouses"/>
+                </EntitySet>
+                <EntitySet Name="StockItems" EntityType="PickingService.StockItems">
+                    <NavigationPropertyBinding Path="warehouse" Target="Warehouses"/>
+                </EntitySet>
+                <EntitySet Name="Notifications" EntityType="PickingService.Notifications">
+                    <NavigationPropertyBinding Path="targetWorker" Target="Workers"/>
+                </EntitySet>
+                <EntitySet Name="Workers" EntityType="PickingService.Workers">
+                    <NavigationPropertyBinding Path="warehouse" Target="Warehouses"/>
+                </EntitySet>
+                <EntitySet Name="Warehouses" EntityType="PickingService.Warehouses"/>
+                <EntitySet Name="RfidTagMaster" EntityType="PickingService.RfidTagMaster">
+                    <NavigationPropertyBinding Path="warehouse" Target="Warehouses"/>
+                </EntitySet>
+                <EntitySet Name="MaterialBarcodes" EntityType="PickingService.MaterialBarcodes"/>
+                <ActionImport Name="login" Action="PickingService.login"/>
+                <ActionImport Name="startPicking" Action="PickingService.startPicking" EntitySet="PickLists"/>
+                <ActionImport Name="recordScan" Action="PickingService.recordScan"/>
+                <ActionImport Name="reportException" Action="PickingService.reportException" EntitySet="PickItems"/>
+                <ActionImport Name="postPickList" Action="PickingService.postPickList" EntitySet="PickLists"/>
+                <ActionImport Name="pausePicking" Action="PickingService.pausePicking" EntitySet="PickLists"/>
+                <ActionImport Name="resumePicking" Action="PickingService.resumePicking" EntitySet="PickLists"/>
+                <ActionImport Name="markNotificationRead" Action="PickingService.markNotificationRead" EntitySet="Notifications"/>
+                <ActionImport Name="markAllNotificationsRead" Action="PickingService.markAllNotificationsRead"/>
+                <FunctionImport Name="getDashboard" Function="PickingService.getDashboard"/>
+                <FunctionImport Name="getActivityFeed" Function="PickingService.getActivityFeed" EntitySet="PickActivities"/>
+                <FunctionImport Name="getScanLog" Function="PickingService.getScanLog" EntitySet="ScanRecords"/>
+                <FunctionImport Name="getPickRoute" Function="PickingService.getPickRoute"/>
+                <FunctionImport Name="getNearbyItems" Function="PickingService.getNearbyItems"/>
+            </EntityContainer>
+            <EntityType Name="PickLists">
+                <Key>
+                    <PropertyRef Name="ID"/>
+                </Key>
+                <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+                <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="pickListId" Type="Edm.String" MaxLength="20"/>
+                <Property Name="storeNo" Type="Edm.String" MaxLength="10"/>
+                <Property Name="storeName" Type="Edm.String" MaxLength="100"/>
+                <Property Name="routeNo" Type="Edm.String" MaxLength="20"/>
+                <Property Name="deliveryDate" Type="Edm.Date"/>
+                <Property Name="priority" Type="Edm.String" DefaultValue="MEDIUM"/>
+                <Property Name="status" Type="Edm.String" DefaultValue="NOT_STARTED"/>
+                <NavigationProperty Name="picker" Type="PickingService.Workers">
+                    <ReferentialConstraint Property="picker_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="picker_ID" Type="Edm.Guid"/>
+                <NavigationProperty Name="checker" Type="PickingService.Workers">
+                    <ReferentialConstraint Property="checker_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="checker_ID" Type="Edm.Guid"/>
+                <NavigationProperty Name="warehouse" Type="PickingService.Warehouses">
+                    <ReferentialConstraint Property="warehouse_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="warehouse_ID" Type="Edm.Guid"/>
+                <Property Name="totalQty" Type="Edm.Int32" DefaultValue="0"/>
+                <Property Name="pickedQty" Type="Edm.Int32" DefaultValue="0"/>
+                <Property Name="progressPct" Type="Edm.Int32" DefaultValue="0"/>
+                <Property Name="startedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="completedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="postedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="elapsedSecs" Type="Edm.Int32" DefaultValue="0"/>
+                <NavigationProperty Name="items" Type="Collection(PickingService.PickItems)" Partner="pickList">
+                    <OnDelete Action="Cascade"/>
+                </NavigationProperty>
+                <NavigationProperty Name="activities" Type="Collection(PickingService.PickActivities)" Partner="pickList">
+                    <OnDelete Action="Cascade"/>
+                </NavigationProperty>
+            </EntityType>
+            <EntityType Name="PickItems">
+                <Key>
+                    <PropertyRef Name="ID"/>
+                </Key>
+                <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+                <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+                <NavigationProperty Name="pickList" Type="PickingService.PickLists" Partner="items">
+                    <ReferentialConstraint Property="pickList_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="pickList_ID" Type="Edm.Guid"/>
+                <Property Name="lineNo" Type="Edm.Int32"/>
+                <Property Name="location" Type="Edm.String" MaxLength="20"/>
+                <Property Name="materialCode" Type="Edm.String" MaxLength="20"/>
+                <Property Name="materialName" Type="Edm.String" MaxLength="100"/>
+                <Property Name="uom" Type="Edm.String" MaxLength="10"/>
+                <Property Name="orderQty" Type="Edm.Int32"/>
+                <Property Name="pickedQty" Type="Edm.Int32" DefaultValue="0"/>
+                <Property Name="container" Type="Edm.String" MaxLength="20"/>
+                <Property Name="status" Type="Edm.String" DefaultValue="PENDING"/>
+                <Property Name="tempType" Type="Edm.String" DefaultValue="AMB"/>
+                <Property Name="exceptionReason" Type="Edm.String" MaxLength="100"/>
+                <Property Name="scanMethod" Type="Edm.String" DefaultValue="RFID"/>
+                <NavigationProperty Name="scanRecords" Type="Collection(PickingService.ScanRecords)" Partner="pickItem">
+                    <OnDelete Action="Cascade"/>
+                </NavigationProperty>
+            </EntityType>
+            <EntityType Name="ScanRecords">
+                <Key>
+                    <PropertyRef Name="ID"/>
+                </Key>
+                <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+                <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+                <NavigationProperty Name="pickItem" Type="PickingService.PickItems" Partner="scanRecords">
+                    <ReferentialConstraint Property="pickItem_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="pickItem_ID" Type="Edm.Guid"/>
+                <Property Name="scanCode" Type="Edm.String" MaxLength="30"/>
+                <Property Name="scanSource" Type="Edm.String" DefaultValue="RFID"/>
+                <Property Name="scannedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <NavigationProperty Name="scannedBy" Type="PickingService.Workers">
+                    <ReferentialConstraint Property="scannedBy_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="scannedBy_ID" Type="Edm.Guid"/>
+                <Property Name="rssi" Type="Edm.Int32"/>
+                <Property Name="location" Type="Edm.String" MaxLength="20"/>
+                <Property Name="verified" Type="Edm.Boolean" DefaultValue="true"/>
+                <Property Name="materialCode" Type="Edm.String" MaxLength="20"/>
+            </EntityType>
+            <EntityType Name="PickActivities">
+                <Key>
+                    <PropertyRef Name="ID"/>
+                </Key>
+                <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+                <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+                <NavigationProperty Name="pickList" Type="PickingService.PickLists" Partner="activities">
+                    <ReferentialConstraint Property="pickList_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="pickList_ID" Type="Edm.Guid"/>
+                <Property Name="action" Type="Edm.String" MaxLength="50"/>
+                <Property Name="detail" Type="Edm.String" MaxLength="250"/>
+                <Property Name="timestamp" Type="Edm.DateTimeOffset" Precision="7"/>
+                <NavigationProperty Name="worker" Type="PickingService.Workers">
+                    <ReferentialConstraint Property="worker_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="worker_ID" Type="Edm.Guid"/>
+                <Property Name="device" Type="Edm.String" MaxLength="30"/>
+                <Property Name="itemRef" Type="Edm.String" MaxLength="20"/>
+                <Property Name="locationRef" Type="Edm.String" MaxLength="20"/>
+            </EntityType>
+            <EntityType Name="PutawayTasks">
+                <Key>
+                    <PropertyRef Name="ID"/>
+                </Key>
+                <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+                <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="taskId" Type="Edm.String" MaxLength="20"/>
+                <Property Name="poNo" Type="Edm.String" MaxLength="20"/>
+                <Property Name="supplier" Type="Edm.String" MaxLength="100"/>
+                <Property Name="itemCount" Type="Edm.Int32"/>
+                <Property Name="status" Type="Edm.String" DefaultValue="PENDING"/>
+                <Property Name="receivedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="tempType" Type="Edm.String" DefaultValue="AMB"/>
+                <Property Name="container" Type="Edm.String" MaxLength="20"/>
+                <NavigationProperty Name="warehouse" Type="PickingService.Warehouses">
+                    <ReferentialConstraint Property="warehouse_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="warehouse_ID" Type="Edm.Guid"/>
+                <NavigationProperty Name="assignedTo" Type="PickingService.Workers">
+                    <ReferentialConstraint Property="assignedTo_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="assignedTo_ID" Type="Edm.Guid"/>
+                <Property Name="targetZone" Type="Edm.String" MaxLength="20"/>
+                <Property Name="targetLocation" Type="Edm.String" MaxLength="20"/>
+                <Property Name="completedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+            </EntityType>
+            <EntityType Name="CycleCountZones">
+                <Key>
+                    <PropertyRef Name="ID"/>
+                </Key>
+                <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+                <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="countId" Type="Edm.String" MaxLength="20"/>
+                <Property Name="zoneCode" Type="Edm.String" MaxLength="20"/>
+                <Property Name="zoneName" Type="Edm.String" MaxLength="100"/>
+                <Property Name="countType" Type="Edm.String" MaxLength="30"/>
+                <Property Name="totalLocations" Type="Edm.Int32"/>
+                <Property Name="countedLocations" Type="Edm.Int32" DefaultValue="0"/>
+                <Property Name="status" Type="Edm.String" DefaultValue="PENDING"/>
+                <Property Name="dueDate" Type="Edm.Date"/>
+                <NavigationProperty Name="assignedTo" Type="PickingService.Workers">
+                    <ReferentialConstraint Property="assignedTo_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="assignedTo_ID" Type="Edm.Guid"/>
+                <NavigationProperty Name="warehouse" Type="PickingService.Warehouses">
+                    <ReferentialConstraint Property="warehouse_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="warehouse_ID" Type="Edm.Guid"/>
+                <Property Name="completedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+            </EntityType>
+            <EntityType Name="StockItems">
+                <Key>
+                    <PropertyRef Name="ID"/>
+                </Key>
+                <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+                <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="materialCode" Type="Edm.String" MaxLength="20"/>
+                <Property Name="materialName" Type="Edm.String" MaxLength="100"/>
+                <Property Name="location" Type="Edm.String" MaxLength="20"/>
+                <Property Name="quantity" Type="Edm.Int32"/>
+                <Property Name="uom" Type="Edm.String" MaxLength="10"/>
+                <Property Name="batch" Type="Edm.String" MaxLength="20"/>
+                <Property Name="expiryDate" Type="Edm.Date"/>
+                <Property Name="tempType" Type="Edm.String" DefaultValue="AMB"/>
+                <Property Name="rfidTagCount" Type="Edm.Int32" DefaultValue="0"/>
+                <Property Name="lastCountDate" Type="Edm.Date"/>
+                <NavigationProperty Name="warehouse" Type="PickingService.Warehouses">
+                    <ReferentialConstraint Property="warehouse_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="warehouse_ID" Type="Edm.Guid"/>
+            </EntityType>
+            <EntityType Name="Notifications">
+                <Key>
+                    <PropertyRef Name="ID"/>
+                </Key>
+                <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+                <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="type" Type="Edm.String"/>
+                <Property Name="title" Type="Edm.String" MaxLength="100"/>
+                <Property Name="body" Type="Edm.String" MaxLength="500"/>
+                <NavigationProperty Name="targetWorker" Type="PickingService.Workers">
+                    <ReferentialConstraint Property="targetWorker_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="targetWorker_ID" Type="Edm.Guid"/>
+                <Property Name="isRead" Type="Edm.Boolean" DefaultValue="false"/>
+                <Property Name="readAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="priority" Type="Edm.String" DefaultValue="MEDIUM"/>
+            </EntityType>
+            <EntityType Name="Workers">
+                <Key>
+                    <PropertyRef Name="ID"/>
+                </Key>
+                <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+                <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="workerId" Type="Edm.String" MaxLength="10"/>
+                <Property Name="name" Type="Edm.String" MaxLength="100"/>
+                <Property Name="pin" Type="Edm.String" MaxLength="6"/>
+                <Property Name="role" Type="Edm.String" MaxLength="30"/>
+                <NavigationProperty Name="warehouse" Type="PickingService.Warehouses">
+                    <ReferentialConstraint Property="warehouse_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="warehouse_ID" Type="Edm.Guid"/>
+                <Property Name="shift" Type="Edm.String" MaxLength="20"/>
+                <Property Name="rfidReader" Type="Edm.String" MaxLength="30"/>
+                <Property Name="active" Type="Edm.Boolean" DefaultValue="true"/>
+            </EntityType>
+            <EntityType Name="Warehouses">
+                <Key>
+                    <PropertyRef Name="ID"/>
+                </Key>
+                <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+                <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="code" Type="Edm.String" MaxLength="10"/>
+                <Property Name="name" Type="Edm.String" MaxLength="100"/>
+                <Property Name="address" Type="Edm.String" MaxLength="250"/>
+                <Property Name="active" Type="Edm.Boolean" DefaultValue="true"/>
+            </EntityType>
+            <EntityType Name="RfidTagMaster">
+                <Key>
+                    <PropertyRef Name="ID"/>
+                </Key>
+                <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+                <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="tagId" Type="Edm.String" MaxLength="30"/>
+                <Property Name="materialCode" Type="Edm.String" MaxLength="20"/>
+                <Property Name="materialName" Type="Edm.String" MaxLength="100"/>
+                <Property Name="batch" Type="Edm.String" MaxLength="20"/>
+                <Property Name="serialNo" Type="Edm.String" MaxLength="30"/>
+                <Property Name="location" Type="Edm.String" MaxLength="20"/>
+                <NavigationProperty Name="warehouse" Type="PickingService.Warehouses">
+                    <ReferentialConstraint Property="warehouse_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="warehouse_ID" Type="Edm.Guid"/>
+                <Property Name="poNo" Type="Edm.String" MaxLength="20"/>
+                <Property Name="receivedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="uom" Type="Edm.String" MaxLength="10"/>
+                <Property Name="qtyPerTag" Type="Edm.Int32" DefaultValue="1"/>
+                <Property Name="tempType" Type="Edm.String" DefaultValue="AMB"/>
+                <Property Name="expiryDate" Type="Edm.Date"/>
+                <Property Name="status" Type="Edm.String" MaxLength="20" DefaultValue="AVAILABLE"/>
+            </EntityType>
+            <EntityType Name="MaterialBarcodes">
+                <Key>
+                    <PropertyRef Name="ID"/>
+                </Key>
+                <Property Name="ID" Type="Edm.Guid" Nullable="false"/>
+                <Property Name="createdAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="createdBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="modifiedAt" Type="Edm.DateTimeOffset" Precision="7"/>
+                <Property Name="modifiedBy" Type="Edm.String" MaxLength="255"/>
+                <Property Name="barcode" Type="Edm.String" MaxLength="30"/>
+                <Property Name="barcodeType" Type="Edm.String" MaxLength="20"/>
+                <Property Name="materialCode" Type="Edm.String" MaxLength="20"/>
+                <Property Name="materialName" Type="Edm.String" MaxLength="100"/>
+                <Property Name="uom" Type="Edm.String" MaxLength="10"/>
+                <Property Name="qtyPerScan" Type="Edm.Int32" DefaultValue="1"/>
+                <Property Name="description" Type="Edm.String" MaxLength="200"/>
+                <Property Name="active" Type="Edm.Boolean" DefaultValue="true"/>
+            </EntityType>
+            <ComplexType Name="LoginResponse">
+                <Property Name="success" Type="Edm.Boolean"/>
+                <Property Name="token" Type="Edm.String"/>
+                <NavigationProperty Name="worker" Type="PickingService.Workers">
+                    <ReferentialConstraint Property="worker_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="worker_ID" Type="Edm.Guid"/>
+                <Property Name="message" Type="Edm.String"/>
+            </ComplexType>
+            <ComplexType Name="NearbyItem">
+                <Property Name="itemId" Type="Edm.String"/>
+                <Property Name="lineNo" Type="Edm.Int32"/>
+                <Property Name="location" Type="Edm.String"/>
+                <Property Name="materialCode" Type="Edm.String"/>
+                <Property Name="materialName" Type="Edm.String"/>
+                <Property Name="uom" Type="Edm.String"/>
+                <Property Name="orderQty" Type="Edm.Int32"/>
+                <Property Name="pickedQty" Type="Edm.Int32"/>
+                <Property Name="scanMethod" Type="Edm.String"/>
+                <Property Name="proximity" Type="Edm.String"/>
+            </ComplexType>
+            <ComplexType Name="RecordScanResponse">
+                <NavigationProperty Name="pickItem" Type="PickingService.PickItems">
+                    <ReferentialConstraint Property="pickItem_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="pickItem_ID" Type="Edm.Guid"/>
+                <NavigationProperty Name="pickList" Type="PickingService.PickLists">
+                    <ReferentialConstraint Property="pickList_ID" ReferencedProperty="ID"/>
+                </NavigationProperty>
+                <Property Name="pickList_ID" Type="Edm.Guid"/>
+                <Property Name="scanId" Type="Edm.String"/>
+                <Property Name="allComplete" Type="Edm.Boolean"/>
+                <Property Name="matchMethod" Type="Edm.String"/>
+                <Property Name="matchedMaterial" Type="Edm.String"/>
+                <Property Name="scanSource" Type="Edm.String"/>
+                <Property Name="nearbyItems" Type="Collection(PickingService.NearbyItem)" Nullable="true"/>
+                <Property Name="nearbyCount" Type="Edm.Int32"/>
+            </ComplexType>
+            <ComplexType Name="return_PickingService_getDashboard">
+                <Property Name="pendingPicks" Type="Edm.Int32"/>
+                <Property Name="activePicks" Type="Edm.Int32"/>
+                <Property Name="postedPicks" Type="Edm.Int32"/>
+                <Property Name="pendingPutaway" Type="Edm.Int32"/>
+                <Property Name="pendingCounts" Type="Edm.Int32"/>
+                <Property Name="unreadAlerts" Type="Edm.Int32"/>
+            </ComplexType>
+            <ComplexType Name="return_PickingService_getPickRoute">
+                <Property Name="totalRacks" Type="Edm.Int32"/>
+                <Property Name="totalItems" Type="Edm.Int32"/>
+                <Property Name="racks" Type="Collection(PickingService.return_PickingService_getPickRoute_racks)" Nullable="true"/>
+            </ComplexType>
+            <ComplexType Name="return_PickingService_getPickRoute_racks">
+                <Property Name="rackCode" Type="Edm.String"/>
+                <Property Name="aisle" Type="Edm.String"/>
+                <Property Name="itemCount" Type="Edm.Int32"/>
+                <Property Name="items" Type="Collection(PickingService.return_PickingService_getPickRoute_racks_items)" Nullable="true"/>
+            </ComplexType>
+            <ComplexType Name="return_PickingService_getPickRoute_racks_items">
+                <Property Name="itemId" Type="Edm.String"/>
+                <Property Name="lineNo" Type="Edm.Int32"/>
+                <Property Name="location" Type="Edm.String"/>
+                <Property Name="materialCode" Type="Edm.String"/>
+                <Property Name="materialName" Type="Edm.String"/>
+                <Property Name="uom" Type="Edm.String"/>
+                <Property Name="orderQty" Type="Edm.Int32"/>
+                <Property Name="pickedQty" Type="Edm.Int32"/>
+                <Property Name="scanMethod" Type="Edm.String"/>
+                <Property Name="status" Type="Edm.String"/>
+            </ComplexType>
+            <ComplexType Name="return_PickingService_getNearbyItems">
+                <Property Name="itemId" Type="Edm.String"/>
+                <Property Name="lineNo" Type="Edm.Int32"/>
+                <Property Name="location" Type="Edm.String"/>
+                <Property Name="materialCode" Type="Edm.String"/>
+                <Property Name="materialName" Type="Edm.String"/>
+                <Property Name="uom" Type="Edm.String"/>
+                <Property Name="orderQty" Type="Edm.Int32"/>
+                <Property Name="pickedQty" Type="Edm.Int32"/>
+                <Property Name="scanMethod" Type="Edm.String"/>
+                <Property Name="proximity" Type="Edm.String"/>
+            </ComplexType>
+            <Action Name="login" IsBound="false">
+                <Parameter Name="workerId" Type="Edm.String"/>
+                <Parameter Name="pin" Type="Edm.String"/>
+                <ReturnType Type="PickingService.LoginResponse"/>
+            </Action>
+            <Action Name="startPicking" IsBound="false">
+                <Parameter Name="pickListId" Type="Edm.String"/>
+                <Parameter Name="workerId" Type="Edm.String"/>
+                <ReturnType Type="PickingService.PickLists"/>
+            </Action>
+            <Action Name="recordScan" IsBound="false">
+                <Parameter Name="pickListId" Type="Edm.String"/>
+                <Parameter Name="rfidTag" Type="Edm.String"/>
+                <Parameter Name="barcodeId" Type="Edm.String"/>
+                <Parameter Name="pickItemId" Type="Edm.String"/>
+                <Parameter Name="scannedQty" Type="Edm.Int32"/>
+                <Parameter Name="location" Type="Edm.String"/>
+                <Parameter Name="scanSource" Type="Edm.String"/>
+                <Parameter Name="workerId" Type="Edm.String"/>
+                <ReturnType Type="PickingService.RecordScanResponse"/>
+            </Action>
+            <Action Name="reportException" IsBound="false">
+                <Parameter Name="pickListId" Type="Edm.String"/>
+                <Parameter Name="pickItemId" Type="Edm.String"/>
+                <Parameter Name="reason" Type="Edm.String"/>
+                <Parameter Name="workerId" Type="Edm.String"/>
+                <ReturnType Type="PickingService.PickItems"/>
+            </Action>
+            <Action Name="postPickList" IsBound="false">
+                <Parameter Name="pickListId" Type="Edm.String"/>
+                <Parameter Name="workerId" Type="Edm.String"/>
+                <Parameter Name="elapsedSecs" Type="Edm.Int32"/>
+                <ReturnType Type="PickingService.PickLists"/>
+            </Action>
+            <Action Name="pausePicking" IsBound="false">
+                <Parameter Name="pickListId" Type="Edm.String"/>
+                <Parameter Name="workerId" Type="Edm.String"/>
+                <ReturnType Type="PickingService.PickLists"/>
+            </Action>
+            <Action Name="resumePicking" IsBound="false">
+                <Parameter Name="pickListId" Type="Edm.String"/>
+                <Parameter Name="workerId" Type="Edm.String"/>
+                <ReturnType Type="PickingService.PickLists"/>
+            </Action>
+            <Action Name="markNotificationRead" IsBound="false">
+                <Parameter Name="notificationId" Type="Edm.String"/>
+                <ReturnType Type="PickingService.Notifications"/>
+            </Action>
+            <Action Name="markAllNotificationsRead" IsBound="false">
+                <Parameter Name="workerId" Type="Edm.String"/>
+                <ReturnType Type="Edm.Int32"/>
+            </Action>
+            <Function Name="getDashboard" IsBound="false" IsComposable="false">
+                <Parameter Name="workerId" Type="Edm.String"/>
+                <ReturnType Type="PickingService.return_PickingService_getDashboard"/>
+            </Function>
+            <Function Name="getActivityFeed" IsBound="false" IsComposable="false">
+                <Parameter Name="pickListId" Type="Edm.String"/>
+                <ReturnType Type="Collection(PickingService.PickActivities)"/>
+            </Function>
+            <Function Name="getScanLog" IsBound="false" IsComposable="false">
+                <Parameter Name="pickListId" Type="Edm.String"/>
+                <ReturnType Type="Collection(PickingService.ScanRecords)"/>
+            </Function>
+            <Function Name="getPickRoute" IsBound="false" IsComposable="false">
+                <Parameter Name="pickListId" Type="Edm.String"/>
+                <ReturnType Type="PickingService.return_PickingService_getPickRoute"/>
+            </Function>
+            <Function Name="getNearbyItems" IsBound="false" IsComposable="false">
+                <Parameter Name="pickListId" Type="Edm.String"/>
+                <Parameter Name="currentLocation" Type="Edm.String"/>
+                <ReturnType Type="Collection(PickingService.return_PickingService_getNearbyItems)" Nullable="true"/>
+            </Function>
+            <Annotations Target="PickingService.PickLists">
+                <Annotation Term="UI.HeaderInfo">
+                    <Record Type="UI.HeaderInfoType">
+                        <PropertyValue Property="TypeName" String="Pick List"/>
+                        <PropertyValue Property="TypeNamePlural" String="Pick Lists"/>
+                        <PropertyValue Property="Title">
+                            <Record Type="UI.DataField">
+                                <PropertyValue Property="Value" Path="pickListId"/>
+                            </Record>
+                        </PropertyValue>
+                        <PropertyValue Property="Description">
+                            <Record Type="UI.DataField">
+                                <PropertyValue Property="Value" Path="storeName"/>
+                            </Record>
+                        </PropertyValue>
+                    </Record>
+                </Annotation>
+                <Annotation Term="UI.SelectionFields">
+                    <Collection>
+                        <PropertyPath>pickListId</PropertyPath>
+                        <PropertyPath>storeNo</PropertyPath>
+                        <PropertyPath>status</PropertyPath>
+                        <PropertyPath>priority</PropertyPath>
+                    </Collection>
+                </Annotation>
+                <Annotation Term="UI.LineItem">
+                    <Collection>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="pickListId"/>
+                            <PropertyValue Property="Label" String="Pick List ID"/>
+                            <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="storeName"/>
+                            <PropertyValue Property="Label" String="Store"/>
+                            <Annotation Term="UI.Importance" EnumMember="UI.ImportanceType/High"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="storeNo"/>
+                            <PropertyValue Property="Label" String="Store No"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="routeNo"/>
+                            <PropertyValue Property="Label" String="Route"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="deliveryDate"/>
+                            <PropertyValue Property="Label" String="Delivery Date"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="priority"/>
+                            <PropertyValue Property="Label" String="Priority"/>
+                            <PropertyValue Property="Criticality">
+                                <If>
+                                    <Eq>
+                                        <Path>priority</Path>
+                                        <String>HIGH</String>
+                                    </Eq>
+                                    <Int>1</Int>
+                                    <If>
+                                        <Eq>
+                                            <Path>priority</Path>
+                                            <String>MEDIUM</String>
+                                        </Eq>
+                                        <Int>2</Int>
+                                        <Int>0</Int>
+                                    </If>
+                                </If>
+                            </PropertyValue>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="status"/>
+                            <PropertyValue Property="Label" String="Status"/>
+                            <PropertyValue Property="Criticality">
+                                <If>
+                                    <Eq>
+                                        <Path>status</Path>
+                                        <String>POSTED</String>
+                                    </Eq>
+                                    <Int>3</Int>
+                                    <If>
+                                        <Eq>
+                                            <Path>status</Path>
+                                            <String>IN_PROGRESS</String>
+                                        </Eq>
+                                        <Int>2</Int>
+                                        <Int>0</Int>
+                                    </If>
+                                </If>
+                            </PropertyValue>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="totalQty"/>
+                            <PropertyValue Property="Label" String="Total Qty"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="pickedQty"/>
+                            <PropertyValue Property="Label" String="Picked Qty"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="progressPct"/>
+                            <PropertyValue Property="Label" String="Progress %"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+                <Annotation Term="UI.HeaderFacets">
+                    <Collection>
+                        <Record Type="UI.ReferenceFacet">
+                            <PropertyValue Property="Target" AnnotationPath="@UI.FieldGroup#Status"/>
+                            <PropertyValue Property="Label" String="Status"/>
+                        </Record>
+                        <Record Type="UI.ReferenceFacet">
+                            <PropertyValue Property="Target" AnnotationPath="@UI.DataPoint#Progress"/>
+                            <PropertyValue Property="Label" String="Progress"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+                <Annotation Term="UI.Facets">
+                    <Collection>
+                        <Record Type="UI.ReferenceFacet">
+                            <PropertyValue Property="Target" AnnotationPath="@UI.FieldGroup#General"/>
+                            <PropertyValue Property="Label" String="General Info"/>
+                        </Record>
+                        <Record Type="UI.ReferenceFacet">
+                            <PropertyValue Property="Target" AnnotationPath="@UI.FieldGroup#Timing"/>
+                            <PropertyValue Property="Label" String="Timing"/>
+                        </Record>
+                        <Record Type="UI.ReferenceFacet">
+                            <PropertyValue Property="Target" AnnotationPath="items/@UI.LineItem"/>
+                            <PropertyValue Property="Label" String="Pick Items"/>
+                        </Record>
+                        <Record Type="UI.ReferenceFacet">
+                            <PropertyValue Property="Target" AnnotationPath="activities/@UI.LineItem"/>
+                            <PropertyValue Property="Label" String="Activity Log"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+                <Annotation Term="UI.FieldGroup" Qualifier="General">
+                    <Record Type="UI.FieldGroupType">
+                        <PropertyValue Property="Data">
+                            <Collection>
+                                <Record Type="UI.DataField">
+                                    <PropertyValue Property="Value" Path="pickListId"/>
+                                    <PropertyValue Property="Label" String="Pick List ID"/>
+                                </Record>
+                                <Record Type="UI.DataField">
+                                    <PropertyValue Property="Value" Path="storeNo"/>
+                                    <PropertyValue Property="Label" String="Store No"/>
+                                </Record>
+                                <Record Type="UI.DataField">
+                                    <PropertyValue Property="Value" Path="storeName"/>
+                                    <PropertyValue Property="Label" String="Store Name"/>
+                                </Record>
+                                <Record Type="UI.DataField">
+                                    <PropertyValue Property="Value" Path="routeNo"/>
+                                    <PropertyValue Property="Label" String="Route"/>
+                                </Record>
+                                <Record Type="UI.DataField">
+                                    <PropertyValue Property="Value" Path="deliveryDate"/>
+                                    <PropertyValue Property="Label" String="Delivery Date"/>
+                                </Record>
+                                <Record Type="UI.DataField">
+                                    <PropertyValue Property="Value" Path="priority"/>
+                                    <PropertyValue Property="Label" String="Priority"/>
+                                </Record>
+                            </Collection>
+                        </PropertyValue>
+                    </Record>
+                </Annotation>
+                <Annotation Term="UI.FieldGroup" Qualifier="Status">
+                    <Record Type="UI.FieldGroupType">
+                        <PropertyValue Property="Data">
+                            <Collection>
+                                <Record Type="UI.DataField">
+                                    <PropertyValue Property="Value" Path="status"/>
+                                    <PropertyValue Property="Label" String="Status"/>
+                                </Record>
+                                <Record Type="UI.DataField">
+                                    <PropertyValue Property="Value" Path="progressPct"/>
+                                    <PropertyValue Property="Label" String="Progress %"/>
+                                </Record>
+                                <Record Type="UI.DataField">
+                                    <PropertyValue Property="Value" Path="pickedQty"/>
+                                    <PropertyValue Property="Label" String="Picked"/>
+                                </Record>
+                                <Record Type="UI.DataField">
+                                    <PropertyValue Property="Value" Path="totalQty"/>
+                                    <PropertyValue Property="Label" String="Total"/>
+                                </Record>
+                            </Collection>
+                        </PropertyValue>
+                    </Record>
+                </Annotation>
+                <Annotation Term="UI.FieldGroup" Qualifier="Timing">
+                    <Record Type="UI.FieldGroupType">
+                        <PropertyValue Property="Data">
+                            <Collection>
+                                <Record Type="UI.DataField">
+                                    <PropertyValue Property="Value" Path="startedAt"/>
+                                    <PropertyValue Property="Label" String="Started"/>
+                                </Record>
+                                <Record Type="UI.DataField">
+                                    <PropertyValue Property="Value" Path="completedAt"/>
+                                    <PropertyValue Property="Label" String="Completed"/>
+                                </Record>
+                                <Record Type="UI.DataField">
+                                    <PropertyValue Property="Value" Path="postedAt"/>
+                                    <PropertyValue Property="Label" String="Posted"/>
+                                </Record>
+                                <Record Type="UI.DataField">
+                                    <PropertyValue Property="Value" Path="elapsedSecs"/>
+                                    <PropertyValue Property="Label" String="Duration (sec)"/>
+                                </Record>
+                            </Collection>
+                        </PropertyValue>
+                    </Record>
+                </Annotation>
+                <Annotation Term="UI.DataPoint" Qualifier="Progress">
+                    <Record Type="UI.DataPointType">
+                        <PropertyValue Property="Value" Path="progressPct"/>
+                        <PropertyValue Property="Title" String="Picking Progress"/>
+                        <PropertyValue Property="TargetValue" Int="100"/>
+                        <PropertyValue Property="Visualization" EnumMember="UI.VisualizationType/Progress"/>
+                    </Record>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.PickLists/ID">
+                <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+            </Annotations>
+            <Annotations Target="PickingService.PickLists/createdAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Created On"/>
+            </Annotations>
+            <Annotations Target="PickingService.PickLists/createdBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Created By"/>
+            </Annotations>
+            <Annotations Target="PickingService.PickLists/modifiedAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Changed On"/>
+            </Annotations>
+            <Annotations Target="PickingService.PickLists/modifiedBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Changed By"/>
+            </Annotations>
+            <Annotations Target="PickingService.PickLists/pickListId">
+                <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
+            </Annotations>
+            <Annotations Target="PickingService.PickLists/priority">
+                <Annotation Term="Validation.AllowedValues">
+                    <Collection>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="HIGH"/>
+                            <PropertyValue Property="Value" String="HIGH"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="MEDIUM"/>
+                            <PropertyValue Property="Value" String="MEDIUM"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="LOW"/>
+                            <PropertyValue Property="Value" String="LOW"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.PickLists/status">
+                <Annotation Term="Validation.AllowedValues">
+                    <Collection>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="NOT_STARTED"/>
+                            <PropertyValue Property="Value" String="NOT_STARTED"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="IN_PROGRESS"/>
+                            <PropertyValue Property="Value" String="IN_PROGRESS"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="POSTED"/>
+                            <PropertyValue Property="Value" String="POSTED"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.PickItems">
+                <Annotation Term="UI.HeaderInfo">
+                    <Record Type="UI.HeaderInfoType">
+                        <PropertyValue Property="TypeName" String="Pick Item"/>
+                        <PropertyValue Property="TypeNamePlural" String="Pick Items"/>
+                        <PropertyValue Property="Title">
+                            <Record Type="UI.DataField">
+                                <PropertyValue Property="Value" Path="materialName"/>
+                            </Record>
+                        </PropertyValue>
+                        <PropertyValue Property="Description">
+                            <Record Type="UI.DataField">
+                                <PropertyValue Property="Value" Path="materialCode"/>
+                            </Record>
+                        </PropertyValue>
+                    </Record>
+                </Annotation>
+                <Annotation Term="UI.LineItem">
+                    <Collection>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="lineNo"/>
+                            <PropertyValue Property="Label" String="Line"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="location"/>
+                            <PropertyValue Property="Label" String="Location"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="materialCode"/>
+                            <PropertyValue Property="Label" String="Material"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="materialName"/>
+                            <PropertyValue Property="Label" String="Description"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="uom"/>
+                            <PropertyValue Property="Label" String="UoM"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="orderQty"/>
+                            <PropertyValue Property="Label" String="Order Qty"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="pickedQty"/>
+                            <PropertyValue Property="Label" String="Picked Qty"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="container"/>
+                            <PropertyValue Property="Label" String="Container"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="status"/>
+                            <PropertyValue Property="Label" String="Status"/>
+                            <PropertyValue Property="Criticality">
+                                <If>
+                                    <Eq>
+                                        <Path>status</Path>
+                                        <String>PICKED</String>
+                                    </Eq>
+                                    <Int>3</Int>
+                                    <If>
+                                        <Eq>
+                                            <Path>status</Path>
+                                            <String>EXCEPTION</String>
+                                        </Eq>
+                                        <Int>1</Int>
+                                        <If>
+                                            <Eq>
+                                                <Path>status</Path>
+                                                <String>IN_PROGRESS</String>
+                                            </Eq>
+                                            <Int>2</Int>
+                                            <Int>0</Int>
+                                        </If>
+                                    </If>
+                                </If>
+                            </PropertyValue>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="tempType"/>
+                            <PropertyValue Property="Label" String="Temp"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="exceptionReason"/>
+                            <PropertyValue Property="Label" String="Exception"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.PickItems/ID">
+                <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+            </Annotations>
+            <Annotations Target="PickingService.PickItems/createdAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Created On"/>
+            </Annotations>
+            <Annotations Target="PickingService.PickItems/createdBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Created By"/>
+            </Annotations>
+            <Annotations Target="PickingService.PickItems/modifiedAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Changed On"/>
+            </Annotations>
+            <Annotations Target="PickingService.PickItems/modifiedBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Changed By"/>
+            </Annotations>
+            <Annotations Target="PickingService.PickItems/status">
+                <Annotation Term="Validation.AllowedValues">
+                    <Collection>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="PENDING"/>
+                            <PropertyValue Property="Value" String="PENDING"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="IN_PROGRESS"/>
+                            <PropertyValue Property="Value" String="IN_PROGRESS"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="PICKED"/>
+                            <PropertyValue Property="Value" String="PICKED"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="EXCEPTION"/>
+                            <PropertyValue Property="Value" String="EXCEPTION"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.PickItems/tempType">
+                <Annotation Term="Validation.AllowedValues">
+                    <Collection>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="FROZEN"/>
+                            <PropertyValue Property="Value" String="FROZEN"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="AMB"/>
+                            <PropertyValue Property="Value" String="AMB"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.PickItems/scanMethod">
+                <Annotation Term="Validation.AllowedValues">
+                    <Collection>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="RFID"/>
+                            <PropertyValue Property="Value" String="RFID"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="BARCODE"/>
+                            <PropertyValue Property="Value" String="BARCODE"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="MANUAL"/>
+                            <PropertyValue Property="Value" String="MANUAL"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.ScanRecords/ID">
+                <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+            </Annotations>
+            <Annotations Target="PickingService.ScanRecords/createdAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Created On"/>
+            </Annotations>
+            <Annotations Target="PickingService.ScanRecords/createdBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Created By"/>
+            </Annotations>
+            <Annotations Target="PickingService.ScanRecords/modifiedAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Changed On"/>
+            </Annotations>
+            <Annotations Target="PickingService.ScanRecords/modifiedBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Changed By"/>
+            </Annotations>
+            <Annotations Target="PickingService.ScanRecords/scanSource">
+                <Annotation Term="Validation.AllowedValues">
+                    <Collection>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="RFID"/>
+                            <PropertyValue Property="Value" String="RFID"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="BARCODE"/>
+                            <PropertyValue Property="Value" String="BARCODE"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="MANUAL"/>
+                            <PropertyValue Property="Value" String="MANUAL"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.PickActivities">
+                <Annotation Term="UI.LineItem">
+                    <Collection>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="timestamp"/>
+                            <PropertyValue Property="Label" String="Time"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="action"/>
+                            <PropertyValue Property="Label" String="Action"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="detail"/>
+                            <PropertyValue Property="Label" String="Detail"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="itemRef"/>
+                            <PropertyValue Property="Label" String="Material"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="locationRef"/>
+                            <PropertyValue Property="Label" String="Location"/>
+                        </Record>
+                        <Record Type="UI.DataField">
+                            <PropertyValue Property="Value" Path="device"/>
+                            <PropertyValue Property="Label" String="Device"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.PickActivities/ID">
+                <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+            </Annotations>
+            <Annotations Target="PickingService.PickActivities/createdAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Created On"/>
+            </Annotations>
+            <Annotations Target="PickingService.PickActivities/createdBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Created By"/>
+            </Annotations>
+            <Annotations Target="PickingService.PickActivities/modifiedAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Changed On"/>
+            </Annotations>
+            <Annotations Target="PickingService.PickActivities/modifiedBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Changed By"/>
+            </Annotations>
+            <Annotations Target="PickingService.PutawayTasks/ID">
+                <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+            </Annotations>
+            <Annotations Target="PickingService.PutawayTasks/createdAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Created On"/>
+            </Annotations>
+            <Annotations Target="PickingService.PutawayTasks/createdBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Created By"/>
+            </Annotations>
+            <Annotations Target="PickingService.PutawayTasks/modifiedAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Changed On"/>
+            </Annotations>
+            <Annotations Target="PickingService.PutawayTasks/modifiedBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Changed By"/>
+            </Annotations>
+            <Annotations Target="PickingService.PutawayTasks/taskId">
+                <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
+            </Annotations>
+            <Annotations Target="PickingService.PutawayTasks/status">
+                <Annotation Term="Validation.AllowedValues">
+                    <Collection>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="PENDING"/>
+                            <PropertyValue Property="Value" String="PENDING"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="IN_PROGRESS"/>
+                            <PropertyValue Property="Value" String="IN_PROGRESS"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="DONE"/>
+                            <PropertyValue Property="Value" String="DONE"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.PutawayTasks/tempType">
+                <Annotation Term="Validation.AllowedValues">
+                    <Collection>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="FROZEN"/>
+                            <PropertyValue Property="Value" String="FROZEN"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="AMB"/>
+                            <PropertyValue Property="Value" String="AMB"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.CycleCountZones/ID">
+                <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+            </Annotations>
+            <Annotations Target="PickingService.CycleCountZones/createdAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Created On"/>
+            </Annotations>
+            <Annotations Target="PickingService.CycleCountZones/createdBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Created By"/>
+            </Annotations>
+            <Annotations Target="PickingService.CycleCountZones/modifiedAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Changed On"/>
+            </Annotations>
+            <Annotations Target="PickingService.CycleCountZones/modifiedBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Changed By"/>
+            </Annotations>
+            <Annotations Target="PickingService.CycleCountZones/countId">
+                <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
+            </Annotations>
+            <Annotations Target="PickingService.CycleCountZones/status">
+                <Annotation Term="Validation.AllowedValues">
+                    <Collection>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="PENDING"/>
+                            <PropertyValue Property="Value" String="PENDING"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="IN_PROGRESS"/>
+                            <PropertyValue Property="Value" String="IN_PROGRESS"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="DONE"/>
+                            <PropertyValue Property="Value" String="DONE"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.StockItems/ID">
+                <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+            </Annotations>
+            <Annotations Target="PickingService.StockItems/createdAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Created On"/>
+            </Annotations>
+            <Annotations Target="PickingService.StockItems/createdBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Created By"/>
+            </Annotations>
+            <Annotations Target="PickingService.StockItems/modifiedAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Changed On"/>
+            </Annotations>
+            <Annotations Target="PickingService.StockItems/modifiedBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Changed By"/>
+            </Annotations>
+            <Annotations Target="PickingService.StockItems/materialCode">
+                <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
+            </Annotations>
+            <Annotations Target="PickingService.StockItems/tempType">
+                <Annotation Term="Validation.AllowedValues">
+                    <Collection>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="FROZEN"/>
+                            <PropertyValue Property="Value" String="FROZEN"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="AMB"/>
+                            <PropertyValue Property="Value" String="AMB"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.Notifications/ID">
+                <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+            </Annotations>
+            <Annotations Target="PickingService.Notifications/createdAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Created On"/>
+            </Annotations>
+            <Annotations Target="PickingService.Notifications/createdBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Created By"/>
+            </Annotations>
+            <Annotations Target="PickingService.Notifications/modifiedAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Changed On"/>
+            </Annotations>
+            <Annotations Target="PickingService.Notifications/modifiedBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Changed By"/>
+            </Annotations>
+            <Annotations Target="PickingService.Notifications/type">
+                <Annotation Term="Validation.AllowedValues">
+                    <Collection>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="URGENT"/>
+                            <PropertyValue Property="Value" String="URGENT"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="TASK"/>
+                            <PropertyValue Property="Value" String="TASK"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="INFO"/>
+                            <PropertyValue Property="Value" String="INFO"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="SYSTEM"/>
+                            <PropertyValue Property="Value" String="SYSTEM"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.Notifications/priority">
+                <Annotation Term="Validation.AllowedValues">
+                    <Collection>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="HIGH"/>
+                            <PropertyValue Property="Value" String="HIGH"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="MEDIUM"/>
+                            <PropertyValue Property="Value" String="MEDIUM"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="LOW"/>
+                            <PropertyValue Property="Value" String="LOW"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.Workers/ID">
+                <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+            </Annotations>
+            <Annotations Target="PickingService.Workers/createdAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Created On"/>
+            </Annotations>
+            <Annotations Target="PickingService.Workers/createdBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Created By"/>
+            </Annotations>
+            <Annotations Target="PickingService.Workers/modifiedAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Changed On"/>
+            </Annotations>
+            <Annotations Target="PickingService.Workers/modifiedBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Changed By"/>
+            </Annotations>
+            <Annotations Target="PickingService.Workers/workerId">
+                <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
+            </Annotations>
+            <Annotations Target="PickingService.Warehouses/ID">
+                <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+            </Annotations>
+            <Annotations Target="PickingService.Warehouses/createdAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Created On"/>
+            </Annotations>
+            <Annotations Target="PickingService.Warehouses/createdBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Created By"/>
+            </Annotations>
+            <Annotations Target="PickingService.Warehouses/modifiedAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Changed On"/>
+            </Annotations>
+            <Annotations Target="PickingService.Warehouses/modifiedBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Changed By"/>
+            </Annotations>
+            <Annotations Target="PickingService.Warehouses/code">
+                <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
+            </Annotations>
+            <Annotations Target="PickingService.RfidTagMaster/ID">
+                <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+            </Annotations>
+            <Annotations Target="PickingService.RfidTagMaster/createdAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Created On"/>
+            </Annotations>
+            <Annotations Target="PickingService.RfidTagMaster/createdBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Created By"/>
+            </Annotations>
+            <Annotations Target="PickingService.RfidTagMaster/modifiedAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Changed On"/>
+            </Annotations>
+            <Annotations Target="PickingService.RfidTagMaster/modifiedBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Changed By"/>
+            </Annotations>
+            <Annotations Target="PickingService.RfidTagMaster/tagId">
+                <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
+            </Annotations>
+            <Annotations Target="PickingService.RfidTagMaster/materialCode">
+                <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
+            </Annotations>
+            <Annotations Target="PickingService.RfidTagMaster/tempType">
+                <Annotation Term="Validation.AllowedValues">
+                    <Collection>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="FROZEN"/>
+                            <PropertyValue Property="Value" String="FROZEN"/>
+                        </Record>
+                        <Record Type="Validation.AllowedValue">
+                            <Annotation Term="Core.SymbolicName" String="AMB"/>
+                            <PropertyValue Property="Value" String="AMB"/>
+                        </Record>
+                    </Collection>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.MaterialBarcodes/ID">
+                <Annotation Term="Core.ComputedDefaultValue" Bool="true"/>
+            </Annotations>
+            <Annotations Target="PickingService.MaterialBarcodes/createdAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Created On"/>
+            </Annotations>
+            <Annotations Target="PickingService.MaterialBarcodes/createdBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Immutable" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Created By"/>
+            </Annotations>
+            <Annotations Target="PickingService.MaterialBarcodes/modifiedAt">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Common.Label" String="Changed On"/>
+            </Annotations>
+            <Annotations Target="PickingService.MaterialBarcodes/modifiedBy">
+                <Annotation Term="UI.HiddenFilter" Bool="true"/>
+                <Annotation Term="UI.ExcludeFromNavigationContext" Bool="true"/>
+                <Annotation Term="Core.Computed" Bool="true"/>
+                <Annotation Term="Core.Description" String="User's unique ID"/>
+                <Annotation Term="Common.Label" String="Changed By"/>
+            </Annotations>
+            <Annotations Target="PickingService.MaterialBarcodes/barcode">
+                <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
+            </Annotations>
+            <Annotations Target="PickingService.MaterialBarcodes/materialCode">
+                <Annotation Term="Common.FieldControl" EnumMember="Common.FieldControlType/Mandatory"/>
+            </Annotations>
+            <Annotations Target="PickingService.getDashboard(Edm.String)/workerId">
+                <Annotation Term="Core.OptionalParameter">
+                    <Record Type="Core.OptionalParameterType"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.getActivityFeed(Edm.String)/pickListId">
+                <Annotation Term="Core.OptionalParameter">
+                    <Record Type="Core.OptionalParameterType"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.getScanLog(Edm.String)/pickListId">
+                <Annotation Term="Core.OptionalParameter">
+                    <Record Type="Core.OptionalParameterType"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.getPickRoute(Edm.String)/pickListId">
+                <Annotation Term="Core.OptionalParameter">
+                    <Record Type="Core.OptionalParameterType"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.getNearbyItems(Edm.String,Edm.String)/pickListId">
+                <Annotation Term="Core.OptionalParameter">
+                    <Record Type="Core.OptionalParameterType"/>
+                </Annotation>
+            </Annotations>
+            <Annotations Target="PickingService.getNearbyItems(Edm.String,Edm.String)/currentLocation">
+                <Annotation Term="Core.OptionalParameter">
+                    <Record Type="Core.OptionalParameterType"/>
+                </Annotation>
+            </Annotations>
+        </Schema>
+    </edmx:DataServices>
+</edmx:Edmx>

@@ -2212,3 +2212,14 @@ Remove any padding from VBox
     border:1px solid #eeb054;
 
 }
+.boxes{
+    border:2px solid #b7b6b4;
+       padding: 10px;
+       border-radius: 5px;
+}
+.backgroundmounitorheader{
+    background-color: #e6e9ee;
+}
+.backgroundmounitor{
+    background-color: #fbf4e7;
+}

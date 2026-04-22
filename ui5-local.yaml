@@ -29,3 +29,18 @@ server:
       afterMiddleware: compression
       configuration:
         ignoreCertErrors: false # If set to true, certificate errors will be ignored. E.g. self-signed certificates will be accepted
+        backend:
+          - url: https://64044a71trial-64044a71trial-dev-cart-iq-srv.cfapps.us10-001.hana.ondemand.com/
+            authenticationType: NoAuthentication
+            destination: cart_iq
+            path: /api
+    - name: sap-fe-mockserver
+      beforeMiddleware: csp
+      configuration:
+        mountPath: /
+        services:
+          - urlPath: /api/picking
+            metadataPath: ./webapp/localService/mainService/metadata.xml
+            mockdataPath: ./webapp/localService/mainService/data
+            generateMockData: true
+        annotations: []

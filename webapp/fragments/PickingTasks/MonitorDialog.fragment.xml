@@ -1,0 +1,160 @@
+<core:FragmentDefinition xmlns="sap.m"
+    xmlns:core="sap.ui.core">
+
+    <Dialog id="monitorDialog"
+            title="Pick List Monitor"
+            contentWidth="1000px"
+            contentHeight="600px">
+
+        <content>
+            <VBox class="sapUiMediumMargin">
+
+                <!-- Header -->
+                
+
+                <HBox class="boxes backgroundmounitorheader" justifyContent="SpaceBetween">
+                    <VBox>
+                    <Title text="{monitor>/pickListId}" level="H2"/>
+                        <Text text="Store"/>
+                        <Text text="{monitor>/storeName}" />
+                    </VBox>
+
+                    <VBox>
+                        <Text text="Priority"/>
+                        <ObjectStatus text="{monitor>/priority}" state="Error"/>
+                    </VBox>
+                </HBox>
+
+                <!-- Tiles -->
+                <HBox class="sapUiSmallMarginTop" gap="1rem">
+                    <GenericTile header="Total" frameType="TwoByHalf" width="8rem">
+                        <TileContent>
+                            <NumericContent value="{monitor>/totalQty}" valueColor="Good" />
+                        </TileContent>
+                    </GenericTile>
+
+                    <GenericTile header="Picked" frameType="TwoByHalf" width="8rem">
+                        <TileContent>
+                            <NumericContent value="{monitor>/pickedQty}" valueColor="Critical" />
+                        </TileContent>
+                    </GenericTile>
+                    <GenericTile header="SKUs Complete" frameType="TwoByHalf" width="10rem">
+                        <TileContent>
+                            <NumericContent value="6" valueColor="None" />
+                        </TileContent>
+                    </GenericTile>
+                    <GenericTile header="RFID Tags Scanned" frameType="TwoByHalf" width="10rem">
+                        <TileContent>
+                            <NumericContent value="{monitor>/totalQty}" valueColor="Neutral" />
+                        </TileContent>
+                    </GenericTile>
+                    <GenericTile header="Overall Progress" frameType="TwoByHalf" width="10rem">
+                        <TileContent>
+                            <NumericContent value="100%" valueColor="Error" />
+                        </TileContent>
+                    </GenericTile>
+                    
+                </HBox>
+
+                <!-- 🔥 STATIC CONTENT BELOW TILES -->
+
+                <HBox class="sapUiMediumMarginTop" justifyContent="SpaceBetween" alignContent="Start" alignItems="Start">
+
+                    <!-- LEFT: Pick Items -->
+                    <VBox width="48%" class="backgroundmounitor boxes sapUiSmallPadding sapUiTinyMarginEnd sapUiResponsiveMargin">
+                        <Title text="📦 Pick Items (6 items)" level="H3"/>
+
+                        <List backgroundDesign="Transparent">
+                            <StandardListItem
+                                title="Organic Basmati Rice 5kg"
+                                description="SKU-10421 • A-03-02-01 • Tote-A1"
+                                info="5/5 PICKED"
+                                infoState="Success"/>
+
+                            <StandardListItem
+                                title="Amul Butter 500g"
+                                description="SKU-20833 • COLD-RM01-S3 • Tote-A1"
+                                info="10/10 PICKED"
+                                infoState="Success"/>
+
+                            <StandardListItem
+                                title="Tata Salt 1kg"
+                                description="SKU-30155 • A-05-01-02 • Tote-A2"
+                                info="8/8 PICKED"
+                                infoState="Success"/>
+
+                            <StandardListItem
+                                title="Dove Soap 100g (3pk)"
+                                description="SKU-40299 • B-02-03-01 • Tote-A2"
+                                info="4/4 PICKED"
+                                infoState="Success"/>
+
+                            <StandardListItem
+                                title="Nestle Milk 1L"
+                                description="SKU-50112 • COLD-RM01-S1 • Tote-B1"
+                                info="12/12 PICKED"
+                                infoState="Success"/>
+
+                            <StandardListItem
+                                title="Fortune Sunflower Oil 5L"
+                                description="SKU-60078 • A-01-01-03 • Tote-B1"
+                                info="3/3 PICKED"
+                                infoState="Success"/>
+                        </List>
+                    </VBox>
+
+
+                    <!-- RIGHT: RFID Scan Log -->
+                    <VBox width="48%" class="backgroundmounitor boxes sapUiSmallPadding sapUiResponsiveMargin">
+                        <Title text="📡 RFID Scan Log (Live)" level="H3"/>
+
+                        <List backgroundDesign="Transparent">
+                            <StandardListItem
+                                title="19:14:56  E200E5122F68D1AB"
+                                description="SKU-50112"
+                                info="MATCHED"
+                                infoState="Success"/>
+
+                            <StandardListItem
+                                title="19:14:52  E20062DF17C31AC9"
+                                description="SKU-50112"
+                                info="MATCHED"
+                                infoState="Success"/>
+
+                            <StandardListItem
+                                title="19:14:49  E2009E77D66B751B"
+                                description="SKU-50112"
+                                info="MATCHED"
+                                infoState="Success"/>
+
+                            <StandardListItem
+                                title="19:14:45  E200348C62DA233E"
+                                description="SKU-50112"
+                                info="MATCHED"
+                                infoState="Success"/>
+
+                            <StandardListItem
+                                title="19:14:42  E2007B0247091A96"
+                                description="SKU-50112"
+                                info="MATCHED"
+                                infoState="Success"/>
+                                  <StandardListItem
+                                title="19:14:42  E2007B0247091A96"
+                                description="SKU-50112"
+                                info="MATCHED"
+                                infoState="Success"/>
+                                
+                        </List>
+                    </VBox>
+
+                </HBox>
+
+            </VBox>
+        </content>
+
+        <endButton>
+            <Button text="Close" press=".onCloseMonitor"/>
+        </endButton>
+
+    </Dialog>
+</core:FragmentDefinition>
